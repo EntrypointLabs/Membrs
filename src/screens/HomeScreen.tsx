@@ -3,6 +3,7 @@ import { shown } from '../lib/sections';
 import { useEffect, useState } from 'react';
 import { area, context, track } from '../lib/analytics';
 import {
+  DETTY_DECEMBER_SECTION,
   FOR_YOU_SECTION,
   homePath,
   launchCities,
@@ -79,6 +80,7 @@ const WEB_RAILS = new Set([
   'hero',
   'popularPanel',
   FOR_YOU_SECTION,
+  DETTY_DECEMBER_SECTION,
   'popular',
   'justAdded',
   'week',
@@ -87,6 +89,7 @@ const WEB_RAILS = new Set([
 const PHONE_RAILS = new Set([
   'soon',
   FOR_YOU_SECTION,
+  DETTY_DECEMBER_SECTION,
   'popular',
   'justAdded',
   'week',
@@ -199,6 +202,7 @@ function WebSections({
   const picks = sections.find('hero')?.items ?? [];
   const panel = sections.find('popularPanel')?.items ?? [];
   const forYou = sections.find(FOR_YOU_SECTION);
+  const december = sections.find(DETTY_DECEMBER_SECTION);
   return (
     <>
       {(picks.length > 0 || panel.length > 0) && (
@@ -219,6 +223,10 @@ function WebSections({
         </section>
       )}
       <LocalShelves shelves={forYou ? [forYou] : []} pathOf={sections.pathOf} />
+      <LocalShelves
+        shelves={december ? [december] : []}
+        pathOf={sections.pathOf}
+      />
       <PopularSection
         section={sections.find('popular')}
         pathOf={sections.pathOf}
@@ -255,6 +263,7 @@ function PhoneSections({ sections }: { sections: HomeSections }) {
   const country = useStore(readerCountryStore);
   const list = (id: string) => sections.find(id);
   const forYou = list(FOR_YOU_SECTION);
+  const december = list(DETTY_DECEMBER_SECTION);
   return (
     <>
       <HappeningSoon section={list('soon')} />
@@ -267,6 +276,10 @@ function PhoneSections({ sections }: { sections: HomeSections }) {
           link="See all"
         />
       )}
+      <LocalShelves
+        shelves={december ? [december] : []}
+        pathOf={sections.pathOf}
+      />
       <PhoneList title="Popular" items={list('popular')?.items ?? []} />
       <PhoneList title="Just Added" items={list('justAdded')?.items ?? []} />
       <LocalShelves

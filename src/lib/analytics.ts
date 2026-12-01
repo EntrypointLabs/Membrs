@@ -48,6 +48,8 @@ const API_HOST = '/ingest';
 
 /** The attribute PostHog's autocapture already reads off clicked elements. */
 const PREFIX = 'data-ph-capture-attribute-';
+const SDK_IDLE_WAIT_MS = 2000;
+const SDK_LOAD_CEILING_MS = 4000;
 
 export type ItemKind = ListingSummary['kind'] | 'place' | 'promo';
 
@@ -645,9 +647,29 @@ export function initAnalytics(
   else document.addEventListener('DOMContentLoaded', observeAreas);
 
   // The SDK loads after the first render, so it never holds up the page.
-  void import('posthog-js')
+  afterThePageSettles(() => void loadPostHog(KEY));
+}
+
+function afterThePageSettles(run: () => void): void {
+  let started = false;
+  const once = () => {
+    if (started) return;
+    started = true;
+    run();
+  };
+  setTimeout(once, SDK_LOAD_CEILING_MS);
+  const whenIdle = () =>
+    'requestIdleCallback' in window
+      ? window.requestIdleCallback(once, { timeout: SDK_IDLE_WAIT_MS })
+      : setTimeout(once, SDK_IDLE_WAIT_MS);
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
+}
+
+function loadPostHog(key: string): Promise<void> {
+  return import('posthog-js')
     .then(({ default: posthog }) => {
-      posthog.init(KEY, {
+      posthog.init(key, {
         api_host: API_HOST,
         ui_host: `https://${REGION}.posthog.com`,
         defaults: '2026-08-30',

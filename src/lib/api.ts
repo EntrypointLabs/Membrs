@@ -266,6 +266,7 @@ export interface HomeParams {
 const HOME_PATH = '/v1/listings/home';
 
 export const FOR_YOU_SECTION = 'forYou';
+export const DETTY_DECEMBER_SECTION = 'dettyDecember';
 
 export const LARGEST_SECTION_WINDOW = 100;
 
